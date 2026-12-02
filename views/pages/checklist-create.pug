@@ -1,0 +1,50 @@
+extends ../layouts/main
+
+block content
+  h1.page-title Checklist staff
+  p.text-muted.mb-4 Le destinataire pourra accepter (ACK) ou refuser. Notification Socket.io en temps réel.
+
+  if error
+    .alert.alert-danger= error
+
+  form.form-panel(style='max-width:36rem;margin-inline:0' method='post' action='/checklist/create')
+    .mb-3
+      label.form-label Destinataire
+      select.form-select#cible_type(name='cible_type' required)
+        option(value='client') Client
+        option(value='travailleur') Travailleur
+    .mb-3
+      label.form-label Personne
+      select.form-select#cible_id(name='cible_id' required)
+        option(value='') — Choisir —
+        optgroup(label='Clients' id='opt-clients')
+          each c in clients
+            option(value=c.id data-type='client')= `${c.prenom} ${c.nom}`
+        optgroup(label='Travailleurs' id='opt-travailleurs')
+          each t in travailleurs
+            option(value=t.id data-type='travailleur')= `${t.prenom} ${t.nom}`
+    .mb-3
+      label.form-label Titre du checklist
+      input.form-control(type='text' name='titre' required)
+    .mb-3
+      label.form-label Description / items
+      textarea.form-control(name='description' rows='4' placeholder='1. Item A\n2. Item B\n3. Item C')
+    button.btn.btn-primary(type='submit') Envoyer le checklist
+
+block scripts
+  script.
+    (function () {
+      const typeSel = document.getElementById('cible_type');
+      const idSel = document.getElementById('cible_id');
+      function filter() {
+        const type = typeSel.value;
+        Array.from(idSel.options).forEach((opt) => {
+          if (!opt.value) return;
+          const dt = opt.getAttribute('data-type');
+          opt.hidden = dt && dt !== type;
+        });
+        idSel.value = '';
+      }
+      typeSel.addEventListener('change', filter);
+      filter();
+    })();

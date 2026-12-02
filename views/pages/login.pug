@@ -1,0 +1,28 @@
+extends ../layouts/main
+
+block content
+  .form-panel
+    h1 Connexion
+    if error
+      .alert.alert-danger= error
+    form(method='post' action='/login')
+      .mb-3
+        label.form-label Email
+        input.form-control(type='email' name='email' required value=email || '')
+      .mb-3
+        label.form-label Mot de passe
+        input.form-control(type='password' name='password' required)
+      .mb-3
+        label.form-label Statut
+        select.form-select(name='statut' required)
+          option(value='client' selected=(statut === 'client')) Client
+          option(value='travailleur' selected=(statut === 'travailleur')) Travailleur
+          option(value='root' selected=(statut === 'root')) Root (staff)
+      button.btn.btn-primary.w-100(type='submit') Se connecter
+    hr.my-4
+    p.mb-0.text-center
+      | Pas encore de compte ?
+      br
+      a(href='/register?statut=client') Client
+      |  · 
+      a(href='/register?statut=travailleur') Travailleur

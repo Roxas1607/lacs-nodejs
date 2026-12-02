@@ -1,0 +1,87 @@
+extends ../layouts/main
+
+block content
+  if role === 'travailleur' && pending && pending.length
+    h2.h4.mt-2 Demandes disponibles
+    table.table.table-striped.mb-4
+      thead
+        tr
+          th #
+          th Titre
+          th Description
+          th Client
+          th Actions
+      tbody
+        each t in pending
+          tr
+            td= t.id
+            td= t.titre
+            td= t.description || ''
+            td= `${t.client_prenom} ${t.client_nom}`
+            td
+              form.d-inline(method='post' action='/tasks/action')
+                input(type='hidden' name='task_id' value=t.id)
+                button.btn.btn-sm.btn-success(name='action' value='accepter') Accepter
+                |  
+                button.btn.btn-sm.btn-outline-danger(name='action' value='refuser') Refuser
+
+  h1.page-title
+    if role === 'travailleur'
+      | Mes tâches
+    else if role === 'root'
+      | Toutes les tâches
+    else
+      | Mes demandes
+
+  if !tasks || !tasks.length
+    .alert.alert-info Aucune tâche pour le moment.
+  else
+    .table-responsive
+      table.table.table-striped
+        thead
+          tr
+            th #
+            th Titre
+            th Description
+            th Statut
+            if role !== 'client'
+              th Client
+            if role === 'client' || role === 'root'
+              th Travailleur
+            th Action
+        tbody
+          each t in tasks
+            - var badge = t.statut === 'en_attente' ? 'warning' : (t.statut === 'accepte' ? 'info' : (t.statut === 'termine' ? 'success' : 'danger'))
+            tr
+              td= t.id
+              td= t.titre
+              td= t.description || ''
+              td
+                span.badge(class=`bg-${badge}`)= t.statut
+              if role !== 'client'
+                td= `${t.client_prenom || ''} ${t.client_nom || ''}`
+              if role === 'client' || role === 'root'
+                td= `${t.travailleur_prenom || '—'} ${t.travailleur_nom || ''}`.trim()
+              td
+                if role === 'client' && t.statut === 'en_attente'
+                  form.d-inline(method='post' action='/tasks/action')
+                    input(type='hidden' name='task_id' value=t.id)
+                    button.btn.btn-sm.btn-success(name='action' value='ack_ok') ACK
+                    |  
+                    button.btn.btn-sm.btn-outline-danger(name='action' value='ack_ko') Refuser
+                else if role === 'travailleur' && t.statut === 'accepte'
+                  form.d-inline(method='post' action='/tasks/action')
+                    input(type='hidden' name='task_id' value=t.id)
+                    button.btn.btn-sm.btn-success(name='action' value='terminer') Terminer
+                else if role === 'travailleur' && t.statut === 'en_attente' && t.travailleur_status_id
+                  form.d-inline(method='post' action='/tasks/action')
+                    input(type='hidden' name='task_id' value=t.id)
+                    button.btn.btn-sm.btn-success(name='action' value='ack_ok') ACK
+                    |  
+                    button.btn.btn-sm.btn-outline-danger(name='action' value='ack_ko') Refuser
+                else if role === 'root'
+                  form.d-inline(method='post' action='/tasks/action' onsubmit="return confirm('Supprimer ?');")
+                    input(type='hidden' name='task_id' value=t.id)
+                    button.btn.btn-sm.btn-danger(name='action' value='supprimer') Suppr.
+                else
+                  | —

@@ -1,0 +1,18 @@
+extends ../layouts/main
+
+block content
+  .form-panel
+    h1 Contact
+    if error
+      .alert.alert-danger= error
+    form(method='post' action='/contact')
+      .mb-3
+        label.form-label Nom
+        input.form-control(type='text' name='nom' required)
+      .mb-3
+        label.form-label Email
+        input.form-control(type='email' name='email' required)
+      .mb-3
+        label.form-label Message
+        textarea.form-control(name='message' rows='4' required)
+      button.btn.btn-primary.w-100(type='submit') Envoyer

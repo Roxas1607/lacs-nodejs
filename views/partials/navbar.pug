@@ -1,0 +1,43 @@
+nav.navbar.navbar-expand-lg.site-nav
+  .container
+    a.navbar-brand(href='/') LACS
+    button.navbar-toggler(type='button' data-bs-toggle='collapse' data-bs-target='#nav' aria-controls='nav' aria-expanded='false' aria-label='Menu')
+      span.navbar-toggler-icon
+    #nav.collapse.navbar-collapse
+      ul.navbar-nav.me-auto
+        li.nav-item
+          a.nav-link(href='/') Accueil
+        li.nav-item
+          a.nav-link(href='/contact') Contact
+        if isLoggedIn
+          if user.statut === 'client'
+            li.nav-item
+              a.nav-link(href='/tasks') Mes tâches
+            li.nav-item
+              a.nav-link(href='/tasks/create') Nouvelle demande
+          if user.statut === 'travailleur'
+            li.nav-item
+              a.nav-link(href='/tasks') Tâches assignées
+          if user.statut === 'root'
+            li.nav-item
+              a.nav-link(href='/tasks') Toutes les tâches
+            li.nav-item
+              a.nav-link(href='/admin') Administration
+            li.nav-item
+              a.nav-link(href='/checklist/create') Checklist
+          li.nav-item
+            a.nav-link(href='/chat') Chat
+      ul.navbar-nav.align-items-lg-center
+        if isLoggedIn
+          li.nav-item
+            span.navbar-text.me-lg-3
+              = `${user.prenom} ${user.nom} · ${user.statut}`
+          li.nav-item
+            a.nav-link(href='/profile') Profil
+          li.nav-item
+            a.nav-link(href='/logout') Déconnexion
+        else
+          li.nav-item
+            a.nav-link(href='/login') Connexion
+          li.nav-item
+            a.nav-link(href='/register?statut=client') Inscription

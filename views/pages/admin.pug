@@ -1,0 +1,119 @@
+extends ../layouts/main
+
+block content
+  h1.page-title Administration
+
+  .admin-grid.mb-4
+    .admin-card
+      h2.h5.mb-3 Ajouter un utilisateur
+      p.text-muted.small.mb-3 Créez un client, un travailleur ou un admin (root).
+      form(method='post' action='/admin/action')
+        input(type='hidden' name='action' value='creer_utilisateur')
+        .row.g-2
+          .col-md-6
+            label.form-label Nom
+            input.form-control(type='text' name='nom' required)
+          .col-md-6
+            label.form-label Prénom
+            input.form-control(type='text' name='prenom' required)
+          .col-md-6
+            label.form-label Email
+            input.form-control(type='email' name='email' required)
+          .col-md-6
+            label.form-label Mot de passe
+            input.form-control(type='password' name='password' required minlength='6')
+          .col-12
+            label.form-label Rôle
+            select.form-select(name='statut' required)
+              option(value='client') Client
+              option(value='travailleur') Travailleur
+              option(value='root') Admin (root)
+          .col-12.mt-2
+            button.btn.btn-primary(type='submit') Créer le compte
+    .admin-card
+      h2.h5.mb-3 Actions rapides
+      a.btn.btn-outline-primary.w-100.mb-2(href='/checklist/create') Envoyer un checklist
+      a.btn.btn-outline-primary.w-100(href='/chat') Ouvrir le chat
+
+  h3.section-title Demandes en attente
+  if !pending || !pending.length
+    p.text-muted Aucune demande en attente.
+  else
+    each t in pending
+      .card.mb-3
+        .card-body
+          h5.h6= t.titre
+          p.mb-1= t.description || ''
+          small.text-muted Client : #{t.client_prenom} #{t.client_nom}
+          form.mt-2.d-flex.gap-2.flex-wrap(method='post' action='/admin/action')
+            input(type='hidden' name='task_id' value=t.id)
+            input(type='hidden' name='action' value='assigner')
+            select.form-select.form-select-sm(name='travailleur_id' style='max-width:220px' required)
+              option(value='') Choisir un travailleur
+              each tr in travailleurs
+                option(value=tr.id)= `${tr.prenom} ${tr.nom}`
+            button.btn.btn-sm.btn-primary Assigner
+
+  h3.section-title Toutes les tâches
+  .table-responsive.panel-table
+    table.table.table-sm.table-striped.mb-0
+      thead
+        tr
+          th #
+          th Titre
+          th Client
+          th Travailleur
+          th Statut
+          th Actions
+      tbody
+        each t in tasks
+          tr
+            td= t.id
+            td= t.titre
+            td= `${t.client_prenom} ${t.client_nom}`
+            td= `${t.travailleur_prenom || '—'} ${t.travailleur_nom || ''}`.trim()
+            td
+              span.badge.badge-status(class=`badge-${t.statut}`)= t.statut
+            td
+              form.d-inline(method='post' action='/admin/action')
+                input(type='hidden' name='task_id' value=t.id)
+                input(type='hidden' name='action' value='changer_statut')
+                select.form-select.form-select-sm.d-inline-block(name='nouveau_statut' style='width:auto')
+                  each st in ['en_attente','accepte','termine','refuse']
+                    option(value=st selected=(t.statut === st))= st
+                button.btn.btn-sm.btn-warning OK
+              |  
+              form.d-inline(method='post' action='/admin/action' onsubmit="return confirm('Supprimer ?');")
+                input(type='hidden' name='task_id' value=t.id)
+                input(type='hidden' name='action' value='supprimer')
+                button.btn.btn-sm.btn-danger Suppr.
+
+  h3.section-title Utilisateurs
+  .table-responsive.panel-table
+    table.table.table-sm.table-bordered.mb-0
+      thead
+        tr
+          th Email
+          th Statut
+          th Nom
+          th Actif
+      tbody
+        each row in users
+          tr
+            td= row.email
+            td
+              span.badge.badge-role(class=`role-${row.statut || 'none'}`)= row.statut || '—'
+            td= `${row.prenom || ''} ${row.nom || ''}`
+            td= row.actif != null ? (row.actif ? 'Oui' : 'Non') : '—'
+
+  h3.section-title Messages contact
+  if !messages || !messages.length
+    p.text-muted Aucun message.
+  else
+    each m in messages
+      .card.mb-2
+        .card-body.py-2
+          strong= m.nom
+          |  &lt;#{m.email}&gt;
+          small.text-muted  #{m.created_at || m.created_at}
+          p.mb-0.mt-1(style='white-space:pre-wrap')= m.message

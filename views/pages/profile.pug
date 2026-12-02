@@ -1,0 +1,97 @@
+extends ../layouts/main
+
+block content
+  h1.page-title Mon profil
+
+  ul.nav.nav-tabs.mb-4
+    li.nav-item
+      a.nav-link(href='?tab=profil' class=(tab === 'profil' ? 'active' : '')) Profil
+    li.nav-item
+      a.nav-link(href='?tab=compte' class=(tab === 'compte' ? 'active' : '')) Compte
+    li.nav-item
+      a.nav-link(href='?tab=statuts' class=(tab === 'statuts' ? 'active' : '')) Statuts
+
+  p Connecté :
+    strong  #{user.prenom} #{user.nom}
+    |  (#{user.statut})
+
+  if tab === 'profil'
+    form.col-md-6(method='post' action='/profile')
+      input(type='hidden' name='action' value='update_profile')
+      input(type='hidden' name='tab' value='profil')
+      .mb-3
+        label.form-label Nom
+        input.form-control(type='text' name='nom' required value=user.nom)
+      .mb-3
+        label.form-label Prénom
+        input.form-control(type='text' name='prenom' required value=user.prenom)
+      button.btn.btn-primary(type='submit') Enregistrer le profil
+
+  else if tab === 'compte'
+    form.col-md-6.mb-4(method='post' action='/profile')
+      input(type='hidden' name='action' value='update_email')
+      input(type='hidden' name='tab' value='compte')
+      h2.h5 Email
+      .mb-3
+        input.form-control(type='email' name='email' required value=account.email)
+      button.btn.btn-primary(type='submit') Modifier l'email
+
+    form.col-md-6(method='post' action='/profile')
+      input(type='hidden' name='action' value='update_password')
+      input(type='hidden' name='tab' value='compte')
+      h2.h5 Mot de passe
+      .mb-3
+        label.form-label Mot de passe actuel
+        input.form-control(type='password' name='current_password' required)
+      .mb-3
+        label.form-label Nouveau mot de passe
+        input.form-control(type='password' name='new_password' minlength='8' required)
+      .mb-3
+        label.form-label Confirmer
+        input.form-control(type='password' name='confirm_password' minlength='8' required)
+      button.btn.btn-primary(type='submit') Modifier le mot de passe
+
+  else
+    h2.h5 Mes statuts
+    table.table.table-sm.mb-4
+      thead
+        tr
+          th Statut
+          th Nom
+          th Actif
+          th Action
+      tbody
+        each s in statuses
+          tr
+            td
+              = s.statut
+              if Number(s.id) === Number(currentStatusId)
+                |  ★
+            td= `${s.prenom} ${s.nom}`
+            td= s.actif ? 'Oui' : 'Non'
+            td
+              if s.actif && Number(s.id) !== Number(currentStatusId)
+                form.d-inline(method='post' action='/profile' onsubmit="return confirm('Désactiver ce statut ?');")
+                  input(type='hidden' name='action' value='deactivate_status')
+                  input(type='hidden' name='tab' value='statuts')
+                  input(type='hidden' name='status_id' value=s.id)
+                  button.btn.btn-sm.btn-outline-danger(type='submit') Désactiver
+              else
+                | —
+
+    form.col-md-6(method='post' action='/profile')
+      input(type='hidden' name='action' value='add_status')
+      input(type='hidden' name='tab' value='statuts')
+      h2.h5 Ajouter un statut
+      .mb-3
+        label.form-label Statut
+        select.form-select(name='statut' required)
+          option(value='client') Client
+          option(value='travailleur') Travailleur
+      .mb-3
+        label.form-label Nom
+        input.form-control(type='text' name='nom' required)
+      .mb-3
+        label.form-label Prénom
+        input.form-control(type='text' name='prenom' required)
+      button.btn.btn-success(type='submit') Ajouter

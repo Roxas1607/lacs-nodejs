@@ -1,0 +1,29 @@
+extends ../layouts/main
+
+block content
+  .form-panel
+    h1 Inscription
+    p.text-muted.mb-3 Compte #{statut}
+    if error
+      .alert.alert-danger= error
+    form(method='post' action='/register')
+      .mb-3
+        label.form-label Nom
+        input.form-control(type='text' name='nom' required)
+      .mb-3
+        label.form-label Prénom
+        input.form-control(type='text' name='prenom' required)
+      .mb-3
+        label.form-label Email
+        input.form-control(type='email' name='email' required)
+      .mb-3
+        label.form-label Mot de passe
+        input.form-control(type='password' name='password' required minlength='6')
+      .mb-3
+        label.form-label Statut
+        select.form-select(name='statut' required)
+          option(value='client' selected=(statut === 'client')) Client
+          option(value='travailleur' selected=(statut === 'travailleur')) Travailleur
+      button.btn.btn-primary.w-100(type='submit') S'inscrire
+    p.mt-3.mb-0.text-center
+      a(href='/login') Déjà un compte ? Connexion

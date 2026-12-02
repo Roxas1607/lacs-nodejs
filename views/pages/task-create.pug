@@ -1,0 +1,16 @@
+extends ../layouts/main
+
+block content
+  .form-panel(style='max-width:32rem')
+    h1 Nouvelle demande
+    p.text-muted Exemple : « Je souhaite commander une pizza »
+    if error
+      .alert.alert-danger= error
+    form(method='post' action='/tasks/create')
+      .mb-3
+        label.form-label Titre
+        input.form-control(type='text' name='titre' required placeholder='Je souhaite commander une pizza')
+      .mb-3
+        label.form-label Description
+        textarea.form-control(name='description' rows='3')
+      button.btn.btn-primary.w-100(type='submit') Envoyer la demande

@@ -1,0 +1,35 @@
+extends ../layouts/main
+
+block content
+  if user
+    section.welcome-panel
+      p.hero-brand LACS
+      h1.hero-title Bienvenue, #{user.prenom} #{user.nom}
+      p.hero-lead
+        | Vous êtes connecté en tant que
+        span.role-pill= user.statut
+        |  — #{user.email}
+      .hero-actions
+        if user.statut === 'client'
+          a.btn.btn-primary(href='/tasks/create') Nouvelle demande
+          a.btn.btn-outline-primary(href='/tasks') Mes tâches
+        else if user.statut === 'travailleur'
+          a.btn.btn-primary(href='/tasks') Voir les tâches
+          a.btn.btn-outline-primary(href='/chat') Ouvrir le chat
+        else
+          a.btn.btn-primary(href='/admin') Administration
+          a.btn.btn-outline-primary(href='/checklist/create') Envoyer un checklist
+  else
+    section.hero
+      .hero-copy
+        p.hero-brand LACS
+        h1.hero-title Plateforme client &amp; travailleur
+        p.hero-lead Inscription, todos staff avec ACK et chat temps réel — Node.js, MySQL, Socket.io.
+        .hero-actions
+          a.btn.btn-primary(href='/login') Se connecter
+          a.btn.btn-outline-primary(href='/register?statut=client') Créer un compte
+      .hero-visual(aria-hidden='true')
+        .hero-orb
+        .hero-visual-inner
+          strong Trois rôles. Une base.
+          span Client, travailleur et staff root partagent lack_db — la même MySQL que le projet PHP.
